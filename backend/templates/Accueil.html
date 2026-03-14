@@ -1,0 +1,40 @@
+<!-- manager/templates/manager/welcome.html -->
+{% extends "index.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="container d-flex align-items-center justify-content-center" style="min-height: calc(100vh - 8rem);">
+  <div class="text-center" style="max-width: 600px;">
+
+    <div class="mb-4 d-flex justify-content-center">
+      <div class="rounded-circle overflow-hidden shadow" style="width:130px;height:130px;">
+        <img
+          src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400&h=400&fit=crop"
+          alt="OpenSim Logo"
+          class="w-100 h-100"
+          style="object-fit: cover;"
+        />
+      </div>
+    </div>
+
+    <h1 class="display-3 fw-bold mb-3">
+      Bienvenue
+    </h1>
+
+    <p class="lead mb-5">
+      sur le gestionnaire OpenSim
+    </p>
+
+    <a href="{% url 'installation' %}"
+       class="btn btn-primary btn-lg px-5 py-3 shadow">
+      Continuer
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="ms-2" viewBox="0 0 16 16">
+        <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h10.793L8.146 3.354a.5.5 0 1 1 .708-.708l5 5a.498.498 0 0 1 .146.354.498.498 0 0 1-.146.354l-5 5a.5.5 0 0 1-.708-.708L12.293 8.5H1.5A.5.5 0 0 1 1 8z"/>
+      </svg>
+    </a>
+
+  </div>
+</div>
+
+{% endblock %}

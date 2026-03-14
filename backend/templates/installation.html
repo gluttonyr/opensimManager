@@ -1,0 +1,463 @@
+{% extends "index.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f8fafc;
+    color: #1e293b;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  /* max-w-2xl mx-auto */
+  .container {
+    max-width: 42rem;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* mb-6 */
+  .header {
+    margin-bottom: 1.5rem;
+  }
+
+  /* text-2xl font-semibold text-slate-800 mb-2 */
+  .header h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 0.5rem;
+  }
+
+  /* text-slate-600 */
+  .header p {
+    color: #475569;
+    font-size: 1rem;
+  }
+
+  /* bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden */
+  .card {
+    background-color: #ffffff;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.07), 0 1px 2px -1px rgba(0, 0, 0, 0.07);
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+  }
+
+  /* p-6 */
+  .card-body {
+    padding: 1.5rem;
+  }
+
+  /* space-y-4 */
+  .checks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  /* flex items-center p-4 rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer */
+  .check-item {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid #e2e8f0;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    user-select: none;
+  }
+
+  .check-item:hover {
+    background-color: #f8fafc;
+  }
+
+  /* flex-shrink-0 */
+  .check-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Icon SVGs */
+  .check-icon svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .icon-checked {
+    color: #22c55e;
+  }
+
+  .icon-unchecked {
+    color: #cbd5e1;
+  }
+
+  /* ml-4 flex-1 */
+  .check-label-wrap {
+    margin-left: 1rem;
+    flex: 1;
+  }
+
+  /* text-sm font-medium text-slate-800 cursor-pointer */
+  .check-label-wrap label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #1e293b;
+    cursor: pointer;
+  }
+
+  /* mt-6 pt-6 border-t border-slate-200 */
+  .card-footer-inner {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  /* w-full flex items-center justify-center px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed */
+  .verify-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1.5rem;
+    background-color: #2563eb;
+    color: #ffffff;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    outline: none;
+  }
+
+  .verify-btn:hover:not(:disabled) {
+    background-color: #1d4ed8;
+  }
+
+  .verify-btn:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #3b82f6;
+  }
+  .verify-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .verify-btn svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-right: 0.5rem;
+  }
+
+  /* Spin animation */
+  @keyframes spin {
+    from {
+      transform: rotate(0deg);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .animate-spin {
+    animation: spin 1s linear infinite;
+  }
+
+  /* bg-green-50 border-t border-green-200 px-6 py-4 */
+  .success-banner {
+    display: none;
+    background-color: #f0fdf4;
+    border-top: 1px solid #bbf7d0;
+    padding: 1rem 1.5rem;
+  }
+
+  .success-banner.visible {
+    display: block;
+  }
+
+  /* flex items-center */
+  .success-inner {
+    display: flex;
+    align-items: center;
+  }
+
+  .success-inner svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: #16a34a;
+    flex-shrink: 0;
+    margin-right: 0.5rem;
+  }
+
+  /* text-sm font-medium text-green-800 */
+  .success-inner p {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #166534;
+  }
+
+  .verify-btn.bg-green-600 {
+    background-color: #16a34a;
+  }
+
+  .verify-btn.bg-green-600:hover {
+    background-color: #15803d;
+  }
+</style>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <h2>Vérification de l'installation</h2>
+    <p>Vérifiez que tous les composants nécessaires sont installés</p>
+  </div>
+
+  <!-- Card -->
+  <div class="card">
+    <div class="card-body">
+      <!-- Check list -->
+      <div class="checks-list" id="checksList">
+
+        <div class="check-item" data-id="opensim" onclick="toggleCheck('opensim')">
+          <div class="check-icon" id="icon-opensim">
+            <!-- Unchecked circle -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" class="icon-unchecked">
+              <circle cx="12" cy="12" r="10" />
+            </svg>
+          </div>
+          <div class="check-label-wrap">
+            <label for="opensim">OpenSim installé</label>
+          </div>
+        </div>
+
+        <div class="check-item" data-id="firestorm" onclick="toggleCheck('firestorm')">
+          <div class="check-icon" id="icon-firestorm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" class="icon-unchecked">
+              <circle cx="12" cy="12" r="10" />
+            </svg>
+          </div>
+          <div class="check-label-wrap">
+            <label for="firestorm">Firestorm installé</label>
+          </div>
+        </div>
+
+        {% comment %} <div class="check-item" data-id="drivers" onclick="toggleCheck('drivers')">
+          <div class="check-icon" id="icon-drivers">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" class="icon-unchecked">
+              <circle cx="12" cy="12" r="10" />
+            </svg>
+          </div>
+          <div class="check-label-wrap">
+            <label for="drivers">Drivers graphiques OK</label>
+          </div>
+        </div> {% endcomment %}
+
+      </div>
+
+      <!-- Verify button -->
+      <div class="card-footer-inner">
+        <button class="verify-btn" id="verifyBtn" onclick="verifyAll()">
+          <svg id="refreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+            <path d="M21 3v5h-5" />
+            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+            <path d="M8 16H3v5" />
+          </svg>
+          <span id="verifyBtnText">Vérifier tout</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Success banner -->
+    <div class="success-banner" id="successBanner">
+      <div class="success-inner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+          <path d="M22 4 12 14.01l-3-3" />
+        </svg>
+        <p>Tous les composants sont installés correctement !</p>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  // ──────────────────────────────────────────────
+  // SVGs (inchangés)
+  // ──────────────────────────────────────────────
+  const SVG_UNCHECKED = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round" class="icon-unchecked">
+    <circle cx="12" cy="12" r="10"/>
+  </svg>`;
+
+  const SVG_CHECKED = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="green" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round" class="icon-checked">
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+    <path d="M22 4 12 14.01l-3-3"/>
+  </svg>`;
+
+  const SVG_ERROR = `
+  <svg viewBox="0 0 24 24" fill="none" stroke="red" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round" class="icon-error">
+    <line x1="18" y1="6" x2="6" y2="18"/>
+    <line x1="6" y1="6" x2="18" y2="18"/>
+  </svg>`;
+
+  // Récupération des valeurs initiales Django
+  let opensimOk = null;
+  let firestormOk = null;
+
+  try {
+    opensimOk = JSON.parse(document.getElementById('django-opensim-ok').textContent);
+    firestormOk = JSON.parse(document.getElementById('django-firestorm-ok').textContent);
+  } catch (e) {
+    console.warn("Impossible de lire les valeurs initiales Django", e);
+  }
+
+  // État des checks
+  const checks = {
+    opensim: opensimOk,
+    firestorm: firestormOk,
+  };
+
+  // ──────────────────────────────────────────────
+  // Fonctions utilitaires
+  // ──────────────────────────────────────────────
+  function updateIcon(id) {
+    const iconEl = document.getElementById('icon-' + id);
+    if (!iconEl) return;
+
+    if (checks[id] === true) {
+      iconEl.innerHTML = SVG_CHECKED;
+    } else if (checks[id] === false) {
+      iconEl.innerHTML = SVG_ERROR;
+    } else {
+      iconEl.innerHTML = SVG_UNCHECKED;
+    }
+  }
+
+  function toggleCheck(id) {
+    // Toggle manuel (optionnel – commente si tu veux bloquer)
+    if (checks[id] === null || checks[id] === false) {
+      checks[id] = true;
+    } else if (checks[id] === true) {
+      checks[id] = null;
+    }
+    updateIcon(id);
+    updateSuccessBanner();
+    updateButtonState();   // ← important
+  }
+
+  function updateSuccessBanner() {
+    const allOk = Object.values(checks).every(v => v === true);
+    const banner = document.getElementById('successBanner');
+    if (banner) {
+      banner.classList.toggle('visible', allOk);
+    }
+  }
+
+  // NOUVEAU : met à jour le bouton selon l’état global
+  function updateButtonState() {
+    const btn = document.getElementById('verifyBtn');
+    const text = document.getElementById('verifyBtnText');
+    const icon = document.getElementById('refreshIcon');
+
+    if (!btn || !text) return;
+
+    const allOk = Object.values(checks).every(v => v === true);
+
+    if (allOk) {
+      // Mode "Suivant"
+      btn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+      btn.classList.add('bg-green-600', 'hover:bg-green-700');
+      text.textContent = 'Suivant';
+      icon.style.display = 'none';  // cache l’icône refresh
+      btn.onclick = () => {
+        window.location.href = '/backend/serveur';   // ← CHANGE ICI l’URL voulue
+      };
+    } else {
+      // Mode "Vérifier tout"
+      btn.classList.remove('bg-green-600', 'hover:bg-green-700');
+      btn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+      text.textContent = 'Vérifier tout';
+      icon.style.display = 'inline-block';
+      btn.onclick = verifyAll;   // revient à la vérif AJAX
+    }
+  }
+
+  // ──────────────────────────────────────────────
+  // Vérification AJAX
+  // ──────────────────────────────────────────────
+  async function verifyAll() {
+    const btn = document.getElementById('verifyBtn');
+    const icon = document.getElementById('refreshIcon');
+    const text = document.getElementById('verifyBtnText');
+
+    if (!btn || !icon || !text) return;
+
+    btn.disabled = true;
+    icon.classList.add('animate-spin');
+    text.textContent = 'Vérification...';
+
+    try {
+      const response = await fetch('/backend/api/check-installation/', {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' },
+      });
+
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      const data = await response.json();
+
+      checks.opensim = !!data.opensim_ok;
+      checks.firestorm = !!data.firestorm_ok;
+
+      updateIcon('opensim');
+      updateIcon('firestorm');
+      updateSuccessBanner();
+      updateButtonState();   // ← met à jour le bouton après vérif
+
+    } catch (error) {
+      console.error('Erreur AJAX:', error);
+      text.textContent = 'Erreur – réessayez';
+    } finally {
+      btn.disabled = false;
+      icon.classList.remove('animate-spin');
+      if (text.textContent === 'Vérification...') {
+        text.textContent = 'Vérifier tout';
+      }
+    }
+  }
+
+  // ──────────────────────────────────────────────
+  // Initialisation
+  // ──────────────────────────────────────────────
+  Object.keys(checks).forEach(id => updateIcon(id));
+  updateSuccessBanner();
+  updateButtonState();   // ← très important au démarrage
+</script>
+{% endblock %}
